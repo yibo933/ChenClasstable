@@ -64,7 +64,7 @@ class WebViewLoginActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_webview)
-        UiUtils.applySystemBarAppearance(this)
+        applyDefaultContentInsets()
         webView = findViewById(R.id.webView)
         tvUrl = findViewById(R.id.tvUrl)
         tvCaptureStatus = findViewById(R.id.tvCaptureStatus)

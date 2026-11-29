@@ -35,7 +35,7 @@ class ScheduleSettingsActivity : BaseActivity() {
         AppSettings.load(this)
         setContentView(R.layout.activity_schedule_settings)
         AdaptiveLayoutManager.applyReadableWidth(this, 720)
-        UiUtils.applySystemBarAppearance(this)
+        applyDefaultContentInsets()
         val table = CourseStore.activeTable(this)
         findViewById<MaterialToolbar>(R.id.toolbar).apply {
             subtitle = table?.let { "当前课表：${it.name}" } ?: "当前课表：未选择"

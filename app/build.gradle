@@ -4,14 +4,14 @@ apply plugin: 'kotlin-android'
 android {
     namespace 'com.chen.classtable'
     archivesBaseName = 'ChenClasstable'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.chen.classtable'
         minSdk 21
-        targetSdk 34
-        versionCode 4
-        versionName '1.2.1'
+        targetSdk 36
+        versionCode 5
+        versionName '1.2.2'
     }
 
     buildTypes {

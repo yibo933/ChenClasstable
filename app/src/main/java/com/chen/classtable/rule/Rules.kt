@@ -83,7 +83,7 @@ object CourseRules {
         for (c in courses) {
             val key = listOf(c.name, c.day, c.room, c.teacher, c.startWeek, c.endWeek, c.type, c.credit, c.note).joinToString("|")
             grouped.getOrPut(key) { mutableListOf() }.add(intArrayOf(c.startNode, c.endNode))
-            keys.putIfAbsent(key, c)
+            if (key !in keys) keys[key] = c
         }
         val out = ArrayList<Course>()
         for ((key, ranges) in grouped) {

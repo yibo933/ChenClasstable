@@ -45,8 +45,8 @@ class ImportActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         AppSettings.load(this)
         setContentView(R.layout.activity_import)
-        UiUtils.applySystemBarAppearance(this)
         AdaptiveLayoutManager.applyReadableWidth(this, 900)
+        applyDefaultContentInsets()
 
         tvResult = findViewById(R.id.tvResult)
         findViewById<MaterialButton>(R.id.btnImportJson).setOnClickListener {

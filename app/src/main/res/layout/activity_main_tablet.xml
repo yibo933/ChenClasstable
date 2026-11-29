@@ -19,6 +19,7 @@
         android:paddingBottom="10dp">
 
         <LinearLayout
+            android:id="@+id/tabletBrandRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -70,7 +71,7 @@
                 android:layout_height="24dp"
                 android:contentDescription="今日"
                 android:src="@drawable/ic_today"
-                android:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/tabletNavTodayLabel"
@@ -100,7 +101,7 @@
                 android:layout_height="24dp"
                 android:contentDescription="课表"
                 android:src="@drawable/ic_grid_view"
-                android:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/tabletNavScheduleLabel"
@@ -130,7 +131,7 @@
                 android:layout_height="24dp"
                 android:contentDescription="设置"
                 android:src="@drawable/ic_settings"
-                android:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/tabletNavSettingsLabel"

@@ -20,11 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -61,6 +57,7 @@ class MainActivity : BaseActivity() {
     private var tabletTableList: LinearLayout? = null
     private var tabletTablesLabel: View? = null
     private var tabletAppName: View? = null
+    private var tabletBrandRow: View? = null
     private var tabletNavToday: View? = null
     private var tabletNavSchedule: View? = null
     private var tabletNavSettings: View? = null
@@ -69,6 +66,7 @@ class MainActivity : BaseActivity() {
     private var tabletNavSettingsLabel: TextView? = null
     private var tabletDetailContainer: View? = null
     private var tabletDetail: TabletDetailPane? = null
+    private var tabletSafeLeft = 0
 
     // 今日
     private lateinit var tvTodayDate: TextView
@@ -96,25 +94,18 @@ class MainActivity : BaseActivity() {
     private var backCallback: android.window.OnBackInvokedCallback? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         AppSettings.load(this)
-        selectedWeek = savedInstanceState?.getInt("wakeup_week", AppSettings.currentWeekNow())
-            ?: AppSettings.currentWeekNow()
-        selectedDay = savedInstanceState?.getInt("wakeup_day", AppSettings.todayDayOfWeek())
-            ?: AppSettings.todayDayOfWeek()
-        lastActiveTableId = CourseStore.activeTable(this)?.id
-
         val desired = if (AppSettings.darkMode) AppCompatDelegate.MODE_NIGHT_YES
         else AppCompatDelegate.MODE_NIGHT_NO
         if (AppCompatDelegate.getDefaultNightMode() != desired) {
             AppCompatDelegate.setDefaultNightMode(desired)
         }
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
+        super.onCreate(savedInstanceState)
+        selectedWeek = savedInstanceState?.getInt("wakeup_week", AppSettings.currentWeekNow())
+            ?: AppSettings.currentWeekNow()
+        selectedDay = savedInstanceState?.getInt("wakeup_day", AppSettings.todayDayOfWeek())
+            ?: AppSettings.todayDayOfWeek()
+        lastActiveTableId = CourseStore.activeTable(this)?.id
 
         val width = AdaptiveLayoutManager.windowWidthDp(this)
         layoutMode = AdaptiveLayoutManager.modeFor(width)
@@ -124,12 +115,6 @@ class MainActivity : BaseActivity() {
             else R.layout.activity_main
         )
 
-        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !night
-            isAppearanceLightNavigationBars = !night
-        }
         bind()
         if (AdaptiveLayoutManager.isTablet(layoutMode)) setupTabletChrome() else setupBottomNav()
         setupSchedulePage()
@@ -168,6 +153,7 @@ class MainActivity : BaseActivity() {
         tabletDetail = null
         tabletDetailContainer = null
         tabletSidebar = null
+        tabletSafeLeft = 0
         tabletTableList = null
         pageContainer = findViewById(R.id.pageContainer)
         pages = listOf(
@@ -203,6 +189,7 @@ class MainActivity : BaseActivity() {
         tabletTableList = findViewById(R.id.tabletTableList)
         tabletTablesLabel = findViewById(R.id.tabletTablesLabel)
         tabletAppName = findViewById(R.id.tabletAppName)
+        tabletBrandRow = findViewById(R.id.tabletBrandRow)
         tabletNavToday = findViewById(R.id.tabletNavToday)
         tabletNavSchedule = findViewById(R.id.tabletNavSchedule)
         tabletNavSettings = findViewById(R.id.tabletNavSettings)
@@ -221,17 +208,94 @@ class MainActivity : BaseActivity() {
 
     private fun applyWindowInsets() {
         val root = findViewById<View>(R.id.mainRoot)
-        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            if (AdaptiveLayoutManager.isTablet(layoutMode)) {
-                root.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            } else {
-                root.setPadding(0, 0, 0, 0)
-                pageContainer.setPadding(0, bars.top, 0, 0)
-                bottomNav?.setPadding(0, 0, 0, bars.bottom)
+        if (!SystemBarInsets.supportsEdgeToEdge()) return
+
+        val targets = if (AdaptiveLayoutManager.isTablet(layoutMode)) {
+            buildList {
+                // The page canvas stays edge-to-edge; only the window's right safe edge is
+                // reserved at the root so every tablet pane shares it.
+                add(
+                    SystemBarInsets.PaddingTarget(
+                        root,
+                        left = false,
+                        top = false,
+                        bottom = false
+                    )
+                )
+                pages.forEach { pageView ->
+                    if (pageView is ScrollView && pageView.childCount > 0) {
+                        add(
+                            SystemBarInsets.PaddingTarget(
+                                pageView.getChildAt(0),
+                                left = false,
+                                right = false
+                            )
+                        )
+                    } else {
+                        add(
+                            SystemBarInsets.PaddingTarget(
+                                pageView,
+                                left = false,
+                                right = false,
+                                bottom = false
+                            )
+                        )
+                    }
+                }
+                // The schedule page itself stays edge-to-edge, while its interactive scroll
+                // viewport ends above the navigation bar/gesture area. This keeps the last period
+                // reachable in landscape without drawing an opaque navigation-bar strip.
+                add(
+                    SystemBarInsets.PaddingTarget(
+                        scheduleScroll,
+                        left = false,
+                        top = false,
+                        right = false
+                    )
+                )
+                tabletSidebar?.let {
+                    add(SystemBarInsets.PaddingTarget(it, right = false))
+                }
+                tabletDetailContainer?.let {
+                    add(SystemBarInsets.PaddingTarget(it, left = false, right = false))
+                }
             }
-            insets
+        } else {
+            buildList {
+                pages.forEach { pageView ->
+                    val insetView = if (pageView is ScrollView && pageView.childCount > 0) {
+                        pageView.getChildAt(0)
+                    } else {
+                        pageView
+                    }
+                    add(
+                        SystemBarInsets.PaddingTarget(
+                            insetView,
+                            bottom = false
+                        )
+                    )
+                }
+                bottomNav?.let {
+                    add(
+                        SystemBarInsets.PaddingTarget(
+                            it,
+                            top = false
+                        )
+                    )
+                }
+            }
         }
+
+        SystemBarInsets.applyTargetedInsets(
+            root = root,
+            targets = targets,
+            includeIme = false,
+            onInsetsApplied = { safe ->
+                tabletSafeLeft = safe.left
+                if (AdaptiveLayoutManager.isTablet(layoutMode)) applySidebarWidth()
+                SystemBarInsets.applySystemBarAppearance(this)
+            }
+        )
     }
 
     // ---------------- 底部导航 ----------------
@@ -260,7 +324,11 @@ class MainActivity : BaseActivity() {
     private fun showPage(index: Int, animate: Boolean = true, syncNav: Boolean = true) {
         val old = pages[page]
         val target = pages[index]
-        if (old !== target) {
+        if (old === target && target.visibility != View.VISIBLE) {
+            pages.forEach { it.visibility = if (it === target) View.VISIBLE else View.GONE }
+            target.alpha = 1f
+            target.translationY = 0f
+        } else if (old !== target) {
             if (animate) {
                 old.animate().alpha(0f).translationY(-dp(6).toFloat()).setDuration(130)
                     .withEndAction {
@@ -352,11 +420,9 @@ class MainActivity : BaseActivity() {
 
     private fun configureTabletMode(mode: AdaptiveLayoutManager.Mode) {
         if (!AdaptiveLayoutManager.isTablet(mode)) return
-        val showLabels = mode != AdaptiveLayoutManager.Mode.COMPACT
-        val sidebar = tabletSidebar ?: return
-        sidebar.layoutParams = (sidebar.layoutParams as LinearLayout.LayoutParams).apply {
-            width = dp(AdaptiveLayoutManager.sidebarWidthDp(mode))
-        }
+        val compact = mode == AdaptiveLayoutManager.Mode.COMPACT
+        val showLabels = !compact
+        applySidebarWidth()
         tabletAppName?.visibility = if (showLabels) View.VISIBLE else View.GONE
         tabletTablesLabel?.visibility = if (showLabels) View.VISIBLE else View.GONE
         tabletTableScroll?.visibility = if (showLabels) View.VISIBLE else View.GONE
@@ -364,8 +430,38 @@ class MainActivity : BaseActivity() {
         tabletNavScheduleLabel?.visibility = if (showLabels) View.VISIBLE else View.GONE
         tabletNavSettingsLabel?.visibility = if (showLabels) View.VISIBLE else View.GONE
 
+        (tabletBrandRow as? LinearLayout)?.let { row ->
+            row.gravity = if (compact) android.view.Gravity.CENTER else
+                android.view.Gravity.CENTER_VERTICAL
+            row.setPadding(
+                if (compact) 0 else dp(4),
+                row.paddingTop,
+                if (compact) 0 else dp(4),
+                row.paddingBottom
+            )
+        }
+        listOf(tabletNavToday, tabletNavSchedule, tabletNavSettings).forEach { row ->
+            val navRow = row as? LinearLayout ?: return@forEach
+            navRow.gravity = if (compact) android.view.Gravity.CENTER else
+                android.view.Gravity.CENTER_VERTICAL
+            navRow.setPadding(
+                if (compact) 0 else dp(14),
+                navRow.paddingTop,
+                if (compact) 0 else dp(12),
+                navRow.paddingBottom
+            )
+        }
+
         updateTabletDetailVisibility()
-        sidebar.requestLayout()
+        tabletSidebar?.requestLayout()
+    }
+
+    private fun applySidebarWidth() {
+        val sidebar = tabletSidebar ?: return
+        if (!AdaptiveLayoutManager.isTablet(layoutMode)) return
+        sidebar.layoutParams = (sidebar.layoutParams as LinearLayout.LayoutParams).apply {
+            width = dp(AdaptiveLayoutManager.sidebarWidthDp(layoutMode)) + tabletSafeLeft
+        }
     }
 
     /** 右侧详情栏只属于课表页；今日/设置页隐藏，让内容区自然扩展。 */

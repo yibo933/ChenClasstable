@@ -24,24 +24,19 @@
         <item name="colorError">@color/w_error</item>
         <item name="colorOnError">@color/w_on_error</item>
         <item name="android:windowBackground">@color/w_surface</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
     <style name="TextAppearance.WakeUp.Headline" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:textSize">22sp</item>
         <item name="android:letterSpacing">0.005</item>
-        <item name="android:textFontWeight">600</item>
     </style>
     <style name="TextAppearance.WakeUp.Title" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textSize">16sp</item>
-        <item name="android:textFontWeight">600</item>
     </style>
     <style name="TextAppearance.WakeUp.Body" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">14sp</item>
     </style>
     <style name="TextAppearance.WakeUp.Label" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textSize">12sp</item>
-        <item name="android:textFontWeight">500</item>
     </style>
 </resources>

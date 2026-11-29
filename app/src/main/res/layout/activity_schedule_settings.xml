@@ -1,24 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="?attr/colorOnSurface"
-        app:title="课表设置"
-        app:titleTextColor="?attr/colorOnSurface" />
-
-    <ScrollView
+    <LinearLayout
+        android:id="@+id/insetsContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
+        android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/toolbarContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:title="课表设置"
+            app:titleTextColor="?attr/colorOnSurface" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="true">
+
+    <ScrollView
+        android:id="@+id/contentScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="true"
         android:scrollbars="none">
 
         <LinearLayout
@@ -72,7 +91,7 @@
                             android:contentDescription="开学时间"
                             android:padding="7dp"
                             android:src="@drawable/ic_today"
-                            android:tint="?attr/colorPrimary" />
+                            app:tint="?attr/colorPrimary" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -104,7 +123,7 @@
                             android:layout_height="18dp"
                             android:contentDescription="进入"
                             android:src="@drawable/ic_chevron_right"
-                            android:tint="?attr/colorOutline" />
+                            app:tint="?attr/colorOutline" />
                     </LinearLayout>
 
                     <View
@@ -132,7 +151,7 @@
                             android:contentDescription="节次与时间"
                             android:padding="7dp"
                             android:src="@drawable/ic_clock"
-                            android:tint="?attr/colorPrimary" />
+                            app:tint="?attr/colorPrimary" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -164,7 +183,7 @@
                             android:layout_height="18dp"
                             android:contentDescription="进入"
                             android:src="@drawable/ic_chevron_right"
-                            android:tint="?attr/colorOutline" />
+                            app:tint="?attr/colorOutline" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -207,7 +226,7 @@
                         android:contentDescription="学期周数"
                         android:padding="7dp"
                         android:src="@drawable/ic_calendar_month"
-                        android:tint="?attr/colorPrimary" />
+                        app:tint="?attr/colorPrimary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -239,7 +258,7 @@
                         android:layout_height="18dp"
                         android:contentDescription="进入"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="?attr/colorOutline" />
+                        app:tint="?attr/colorOutline" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -286,7 +305,7 @@
                         android:contentDescription="显示课表表格"
                         android:padding="7dp"
                         android:src="@drawable/ic_grid_view"
-                        android:tint="?attr/colorPrimary" />
+                        app:tint="?attr/colorPrimary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -340,7 +359,7 @@
                         android:contentDescription="显示周末"
                         android:padding="7dp"
                         android:src="@drawable/ic_calendar_month"
-                        android:tint="?attr/colorPrimary" />
+                        app:tint="?attr/colorPrimary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -383,4 +402,6 @@
                 android:textSize="11sp" />
         </LinearLayout>
     </ScrollView>
-</LinearLayout>
+    </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -34,7 +34,7 @@
             android:contentDescription="关闭详情"
             android:padding="8dp"
             android:src="@drawable/ic_close"
-            android:tint="?attr/colorOnSurfaceVariant"
+            app:tint="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -173,7 +173,7 @@
                         android:layout_height="22dp"
                         android:contentDescription="周数"
                         android:src="@drawable/ic_calendar_month"
-                        android:tint="?attr/colorOnSurfaceVariant" />
+                        app:tint="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/tvDetailWeeks"
@@ -197,7 +197,7 @@
                         android:layout_height="22dp"
                         android:contentDescription="时间"
                         android:src="@drawable/ic_clock"
-                        android:tint="?attr/colorOnSurfaceVariant" />
+                        app:tint="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/tvDetailTime"
@@ -221,7 +221,7 @@
                         android:layout_height="22dp"
                         android:contentDescription="地点"
                         android:src="@drawable/ic_location"
-                        android:tint="?attr/colorOnSurfaceVariant" />
+                        app:tint="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/tvDetailRoom"
@@ -245,7 +245,7 @@
                         android:layout_height="22dp"
                         android:contentDescription="教师"
                         android:src="@drawable/ic_person"
-                        android:tint="?attr/colorOnSurfaceVariant" />
+                        app:tint="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/tvDetailTeacher"
@@ -269,7 +269,7 @@
                         android:layout_height="22dp"
                         android:contentDescription="备注"
                         android:src="@drawable/ic_note"
-                        android:tint="?attr/colorOnSurfaceVariant" />
+                        app:tint="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/tvDetailNote"

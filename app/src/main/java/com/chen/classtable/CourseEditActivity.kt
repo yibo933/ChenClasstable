@@ -6,6 +6,7 @@ import android.text.InputType
 import android.util.TypedValue
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
@@ -45,7 +46,6 @@ class CourseEditActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.load(this)
-        UiUtils.applySystemBarAppearance(this)
         index = intent.getIntExtra(EXTRA_INDEX, -1)
         copyMode = intent.getBooleanExtra(EXTRA_COPY, false)
         val courses = CourseStore.load(this)
@@ -65,28 +65,45 @@ class CourseEditActivity : BaseActivity() {
             com.google.android.material.R.attr.colorSurface
         )
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        val backgroundRoot = FrameLayout(this).apply {
             setBackgroundColor(background)
         }
+        val content = LinearLayout(this).apply {
+            id = R.id.insetsContent
+            orientation = LinearLayout.VERTICAL
+        }
         val toolbar = MaterialToolbar(this).apply {
+            id = R.id.toolbar
             title = if (copyMode) "复制课程" else "编辑课程"
             setTitleTextColor(onSurface)
             setNavigationIcon(R.drawable.ic_arrow_back)
             setNavigationIconTint(onSurface)
             setNavigationOnClickListener { finish() }
         }
-        root.addView(
-            toolbar,
+        val toolbarContainer = FrameLayout(this).apply {
+            id = R.id.toolbarContainer
+            setBackgroundColor(background)
+            addView(
+                toolbar,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    dp(56)
+                )
+            )
+        }
+        content.addView(
+            toolbarContainer,
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                (56 * resources.displayMetrics.density).toInt()
+                ViewGroup.LayoutParams.WRAP_CONTENT
             )
         )
 
         val scroll = ScrollView(this).apply {
+            id = R.id.contentScroll
             isFillViewport = true
             isVerticalScrollBarEnabled = false
+            clipToPadding = false
         }
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -144,7 +161,7 @@ class CourseEditActivity : BaseActivity() {
             ).apply { topMargin = dp(20) }
         )
         scroll.addView(form)
-        root.addView(
+        content.addView(
             scroll,
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -152,8 +169,16 @@ class CourseEditActivity : BaseActivity() {
                 1f
             )
         )
-        setContentView(root)
+        backgroundRoot.addView(
+            content,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        setContentView(backgroundRoot)
         AdaptiveLayoutManager.applyReadableWidth(this, 720)
+        applyDefaultContentInsets()
     }
 
     private fun addTextField(parent: LinearLayout, hint: String, value: String): TextInputEditText {

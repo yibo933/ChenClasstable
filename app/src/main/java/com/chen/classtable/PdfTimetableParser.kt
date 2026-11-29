@@ -36,7 +36,7 @@ object PdfTimetableParser {
             val key = listOf(
                 c.name, c.day, c.startNode, c.endNode, c.startWeek, c.endWeek, c.type
             ).joinToString("|")
-            unique.putIfAbsent(key, c)
+            if (key !in unique) unique[key] = c
         }
         val result = unique.values.toList()
         require(result.isNotEmpty()) { "PDF 中没有解析到课程" }

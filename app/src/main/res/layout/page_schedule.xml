@@ -61,7 +61,7 @@
                     android:contentDescription="导入课表"
                     android:padding="10dp"
                     android:src="@drawable/ic_add"
-                    android:tint="?attr/colorOnSurfaceVariant" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
 
                 <ImageButton
                     android:id="@+id/btnToday"
@@ -72,7 +72,7 @@
                     android:contentDescription="回到今天"
                     android:padding="10dp"
                     android:src="@drawable/ic_today"
-                    android:tint="?attr/colorOnSurfaceVariant" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
 
                 <ImageButton
                     android:id="@+id/btnMore"
@@ -83,7 +83,7 @@
                     android:contentDescription="课表管理"
                     android:padding="10dp"
                     android:src="@drawable/ic_more_vert"
-                    android:tint="?attr/colorOnSurfaceVariant" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <TextView
@@ -165,7 +165,7 @@
                 android:alpha="0.7"
                 android:contentDescription="课表"
                 android:src="@drawable/ic_calendar_month"
-                android:tint="?attr/colorOnSurfaceVariant" />
+                app:tint="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:layout_width="wrap_content"

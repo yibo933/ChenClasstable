@@ -4,7 +4,7 @@
     android:id="@+id/pageToday"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="false"
+    android:clipToPadding="true"
     android:fillViewport="true"
         android:scrollbars="none">
 
@@ -61,7 +61,7 @@
                     android:alpha="0.7"
                     android:contentDescription="课表"
                     android:src="@drawable/ic_calendar_month"
-                    android:tint="?attr/colorOnSurfaceVariant" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                     android:id="@+id/tvEmptyTitle"

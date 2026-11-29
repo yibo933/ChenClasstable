@@ -38,7 +38,7 @@ class AppearanceActivity : BaseActivity() {
         AppSettings.load(this)
         setContentView(R.layout.activity_appearance)
         AdaptiveLayoutManager.applyReadableWidth(this, 720)
-        UiUtils.applySystemBarAppearance(this)
+        applyDefaultContentInsets()
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
 
         swDark = findViewById(R.id.swDark)

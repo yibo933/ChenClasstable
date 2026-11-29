@@ -6,8 +6,6 @@ import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.TextView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -30,7 +28,10 @@ class CourseDetailSheet(
         val view = LayoutInflater.from(activity)
             .inflate(R.layout.bottom_sheet_course_detail, null)
         dialog.setContentView(view)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.let { window ->
+            SystemBarInsets.configureDialogWindow(window)
+            window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
 
         val colorBar = view.findViewById<View>(R.id.courseColorBar)
         val title = view.findViewById<TextView>(R.id.tvCourseTitle)
@@ -87,19 +88,12 @@ class CourseDetailSheet(
             dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
             dialog.behavior.skipCollapsed = true
 
-            val root = view.findViewById<View>(R.id.sheetRoot)
-            val baseLeft = root.paddingLeft
-            val baseTop = root.paddingTop
-            val baseRight = root.paddingRight
-            val baseBottom = root.paddingBottom
-            ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-                val bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
-                )
-                v.setPadding(baseLeft, baseTop, baseRight, baseBottom + bars.bottom)
-                insets
-            }
-            root.requestApplyInsets()
+            val content = view.findViewById<View>(R.id.insetsContent)
+            SystemBarInsets.applyContentInsets(
+                content = content,
+                includeIme = true,
+                windowRoot = view
+            )
 
             val screenHeight = activity.resources.displayMetrics.heightPixels
             scroll.maxHeightPx = (screenHeight * 0.48f).toInt()
