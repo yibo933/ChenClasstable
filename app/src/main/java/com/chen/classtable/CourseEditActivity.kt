@@ -26,6 +26,9 @@ class CourseEditActivity : BaseActivity() {
     companion object {
         const val EXTRA_INDEX = "course_index"
         const val EXTRA_COPY = "course_copy"
+
+        /** 备注统一限制为 20 字，避免超长备注撑破详情面板与课程卡片。 */
+        const val NOTE_MAX_LENGTH = 20
     }
 
     private lateinit var nameInput: TextInputEditText
@@ -113,7 +116,7 @@ class CourseEditActivity : BaseActivity() {
         nameInput = addTextField(form, "课程名称", origin!!.name)
         roomInput = addTextField(form, "教室（可选）", origin!!.room)
         teacherInput = addTextField(form, "教师（可选）", origin!!.teacher)
-        noteInput = addTextField(form, "备注（可选）", origin!!.note)
+        noteInput = addTextField(form, "备注（可选，限 $NOTE_MAX_LENGTH 字）", origin!!.note, NOTE_MAX_LENGTH)
 
         daySpinner = addSpinner(
             form, "星期",
@@ -181,15 +184,25 @@ class CourseEditActivity : BaseActivity() {
         applyDefaultContentInsets()
     }
 
-    private fun addTextField(parent: LinearLayout, hint: String, value: String): TextInputEditText {
+    private fun addTextField(
+        parent: LinearLayout,
+        hint: String,
+        value: String,
+        maxLength: Int = 0
+    ): TextInputEditText {
         val layout = TextInputLayout(this).apply {
             this.hint = hint
             setPadding(0, 0, 0, 0)
         }
         val input = TextInputEditText(layout.context).apply {
-            setText(value)
+            setText(if (maxLength > 0) value.take(maxLength) else value)
             setSelection(text?.length ?: 0)
             isSingleLine = true
+        }
+        if (maxLength > 0) {
+            input.filters = arrayOf(InputFilter.LengthFilter(maxLength))
+            layout.isCounterEnabled = true
+            layout.counterMaxLength = maxLength
         }
         layout.addView(input)
         parent.addView(
@@ -281,7 +294,7 @@ class CourseEditActivity : BaseActivity() {
             endWeek = endWeek,
             type = type,
             credit = old.credit,
-            note = noteInput.text?.toString()?.trim().orEmpty(),
+            note = noteInput.text?.toString()?.trim().orEmpty().take(NOTE_MAX_LENGTH),
             startTime = old.startTime,
             endTime = old.endTime
         )

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>浏览器导航测试 · 第 2 页</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.7; color: #1b1a21; }
+        h2 { font-size: 20px; }
+        p { color: #5b5868; font-size: 13px; }
+    </style>
+</head>
+<body>
+<h2>第 2 页</h2>
+<p>这是第二个真实文档，用于验证返回上一页后能回到第 1 页。</p>
+<p>当前 UA：<code id="ua" style="word-break:break-all;font-size:12px;"></code></p>
+<script>
+    document.getElementById('ua').textContent = navigator.userAgent;
+</script>
+</body>
+</html>

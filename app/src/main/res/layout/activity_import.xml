@@ -122,7 +122,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="在网页中完成登录，进入课表页后点击页面顶部「采集课表」。"
+            android:text="在网页中完成登录，进入课表页后点击底部 Dock 的「识别并采集」，确认结果后导入课表。"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="11sp" />
 

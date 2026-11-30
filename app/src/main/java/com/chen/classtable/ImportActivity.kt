@@ -47,6 +47,8 @@ class ImportActivity : BaseActivity() {
         setContentView(R.layout.activity_import)
         AdaptiveLayoutManager.applyReadableWidth(this, 900)
         applyDefaultContentInsets()
+        // 清理上次遗留的网页采集快照（超过 10 分钟）
+        WebViewCacheManager.pruneCaptures(this)
 
         tvResult = findViewById(R.id.tvResult)
         findViewById<MaterialButton>(R.id.btnImportJson).setOnClickListener {
@@ -62,8 +64,8 @@ class ImportActivity : BaseActivity() {
                 return@setOnClickListener
             }
             webLogin.launch(
-                Intent(this, WebViewLoginActivity::class.java)
-                    .putExtra(WebViewLoginActivity.EXTRA_URL, url)
+                Intent(this, WebViewActivity::class.java)
+                    .putExtra(WebViewActivity.EXTRA_URL, url)
             )
         }
         findViewById<MaterialButton>(R.id.btnCancel).setOnClickListener { finish() }
@@ -99,11 +101,40 @@ class ImportActivity : BaseActivity() {
     }
 
     private fun handleWebCapture(data: Intent?) {
+        // 新版网页页会回传已经解析并校验过的标准课程 JSON，优先使用；
+        // 没有时回退到旧的“采集 JSON + 本地解析”流程，保证旧路径仍然可用。
+        val collected = data?.getStringExtra(WebViewActivity.EXTRA_COLLECT_JSON)
+        if (!collected.isNullOrBlank()) {
+            showStatus("正在读取网页采集结果…")
+            runCatching {
+                val parsed = TimetableJson.decode(collected)
+                offerImport(
+                    courses = normalizeCourses(parsed.courses),
+                    settings = parsed.settings,
+                    baseName = parsed.name.ifBlank { "网页采集课表" },
+                    sourceLabel = "网页采集"
+                )
+            }.onFailure { e ->
+                showError("网页采集结果无效：${e.message ?: e.javaClass.simpleName}")
+            }
+            // 采集快照只服务于本次导入，读完立即删除，避免 cache 越积越大
+            WebViewCacheManager.deleteCapture(
+                this,
+                data?.getStringExtra(WebViewActivity.EXTRA_CAPTURE_PATH)
+            )
+            return
+        }
+
         showStatus("正在解析网页采集结果…")
         runCatching {
-            val json = data?.getStringExtra(WebViewLoginActivity.EXTRA_CAPTURE_PATH)
-                ?.let { File(it).takeIf { f -> f.isFile }?.readText() }
-                ?: data?.getStringExtra(WebViewLoginActivity.EXTRA_CAPTURE_JSON)
+            val json = data?.getStringExtra(WebViewActivity.EXTRA_CAPTURE_PATH)
+                ?.let { path ->
+                    File(path).takeIf { f -> f.isFile }?.readText()?.also {
+                        // 读取成功后删除缓存副本（Cookie 与登录状态不受影响）
+                        WebViewCacheManager.deleteCapture(this, path)
+                    }
+                }
+                ?: data?.getStringExtra(WebViewActivity.EXTRA_CAPTURE_JSON)
             val capture = CaptureResult.fromJson(json)
                 ?: throw IllegalArgumentException("采集结果为空或已损坏")
             val primary = capture.primaryDocument()

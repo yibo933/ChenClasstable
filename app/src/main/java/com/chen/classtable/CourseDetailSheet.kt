@@ -84,20 +84,18 @@ class CourseDetailSheet(
 
         dialog.setOnShowListener {
             val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-            sheet?.setBackgroundColor(Color.TRANSPARENT)
+            // BottomSheetBehavior 已经把底部导航栏安全区作为面板自身的 paddingBottom。
+            // 面板背景若保持透明，屏幕最下方会空出一条露出遮罩的灰边，所以由面板自己绘制圆角背景。
+            sheet?.setBackgroundResource(R.drawable.bg_bottom_sheet)
             dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
             dialog.behavior.skipCollapsed = true
-
-            val content = view.findViewById<View>(R.id.insetsContent)
-            SystemBarInsets.applyContentInsets(
-                content = content,
-                includeIme = true,
-                windowRoot = view
-            )
-
-            val screenHeight = activity.resources.displayMetrics.heightPixels
-            scroll.maxHeightPx = (screenHeight * 0.48f).toInt()
         }
+        // 面板是贴底弹出的，不会被状态栏覆盖，因此不再额外叠加状态栏/导航栏内边距，
+        // 只保留 XML 中的内边距，避免顶部出现一大片空白、底部重复留白。
+        // 最大高度必须在 show() 之前设置：否则面板会先按不设限的高度量一次，
+        // 内容很长时会被挪到屏幕上方并裁掉底部。
+        val screenHeight = activity.resources.displayMetrics.heightPixels
+        scroll.maxHeightPx = (screenHeight * 0.48f).toInt()
         dialog.show()
     }
 }
