@@ -7,4 +7,5 @@ local.properties
 docs/
 .workbuddy/
 app/release/
+release/
 ChenClasstable-debug.apk

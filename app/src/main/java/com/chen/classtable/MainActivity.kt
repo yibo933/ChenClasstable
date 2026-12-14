@@ -636,7 +636,7 @@ class MainActivity : BaseActivity() {
         val baseMeta = when {
             !started -> "${AppSettings.weekdayName(dow)} · 还未开学"
             rawWeek > AppSettings.maxWeek -> "${AppSettings.weekdayName(dow)} · 学期已结束"
-            else -> "${AppSettings.weekdayName(dow)} · 第 ${rawWeek.coerceAtLeast(1)} 教学周"
+            else -> "${AppSettings.weekdayName(dow)} · 第 ${rawWeek.coerceAtLeast(1)} 周"
         }
         cardEmpty.visibility = View.GONE
         llTodayCourses.removeAllViews()
